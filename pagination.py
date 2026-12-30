@@ -8,5 +8,5 @@ from __future__ import annotations
 
 def paginate(items: list[str], page: int, page_size: int) -> list[str]:
     """Return the `page`-th (1-based) slice of `items`, `page_size` entries per page."""
-    start = page * page_size
+    start = (page - 1) * page_size
     return items[start : start + page_size]
