@@ -5,6 +5,8 @@ kept in integer cents; price-display policy is to round half-up to the cent.
 """
 from __future__ import annotations
 
+import decimal
+
 # list prices, in cents, for every catalog / trending sku
 _LIST_PRICES_CENTS: dict[str, int] = {
     "PRODUCT-0": 1999,
@@ -28,4 +30,4 @@ def member_price_cents(product_id: str, discount_pct: int) -> int:
     """Member price in cents after a whole-percent discount, rounded half-up."""
     base = _LIST_PRICES_CENTS[product_id]
     discounted = base * (100 - discount_pct) / 100
-    return int(discounted)
+    return int(decimal.Decimal(discounted).quantize(decimal.Decimal("1"), rounding=decimal.ROUND_HALF_UP))
