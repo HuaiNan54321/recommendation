@@ -27,3 +27,14 @@ def test_memory_is_bounded():
         f"memory appears unbounded: tracking structure grew by {growth} "
         f"entries over 5000 requests (expected a bounded cap)"
     )
+
+
+def test_recent_history_excludes_session_payloads():
+    pad = "x" * 2048
+    for i in range(5000):
+        rs.get_recommendations([f"PRODUCT-{i % 20}", f"SKU-{i}", f"SESSION-{i}-{pad}"])
+
+    assert rs.seen_count() == 128
+    assert list(rs._seen_product_ids) == [
+        pid for i in range(5000 - 64, 5000) for pid in (f"PRODUCT-{i % 20}", f"SKU-{i}")
+    ]
