@@ -60,7 +60,7 @@ def get_recommendations(input_product_ids: list[str], max_results: int = 5) -> l
     trending = [p for p in _TRENDING if p not in exclude]
     candidates = dedupe.dedupe_ids(candidates + trending)
 
-    return candidates[:max_results]
+    return candidates[:max(0, max_results)]
 
 def seen_count() -> int:
     """Exposed for the regression test to assert the served-id history is bounded."""
