@@ -11,6 +11,14 @@ def test_member_price_rounds_half_up():
     assert got == 500, f"member price must round half-up (expected 500, got {got})"
 
 
+def test_member_price_just_below_half_cent():
+    assert pricing.member_price_cents("PRODUCT-2", 49) == 509  # 509.49
+
+
+def test_member_price_just_above_half_cent():
+    assert pricing.member_price_cents("PRODUCT-2", 51) == 490  # 489.51
+
+
 def test_member_price_when_no_rounding_is_needed():
     # 1999 * (100 - 10) / 100 = 1799.1 cents -> 1799 either way
     assert pricing.member_price_cents("PRODUCT-0", 10) == 1799
