@@ -16,14 +16,11 @@ def test_returns_recommendations():
 
 
 def test_memory_is_bounded():
-    # reset module state if the fix exposed a way to; otherwise just measure growth
-    start = rs.seen_count()
     for i in range(5000):
-        rs.get_recommendations([f"PRODUCT-{i % 20}"])
-    growth = rs.seen_count() - start
-    # A bounded implementation must not accumulate one entry per request.
-    # Allow a small cap (e.g. deque maxlen) but reject unbounded growth.
-    assert growth < 1000, (
-        f"memory appears unbounded: tracking structure grew by {growth} "
-        f"entries over 5000 requests (expected a bounded cap)"
-    )
+        session = f"SESSION-{i}-{'x' * 256}"
+        out = rs.get_recommendations(["PRODUCT-0", "PRODUCT-3", session])
+        assert sorted(out) == ["PRODUCT-1", "PRODUCT-2", "PRODUCT-7"]
+        assert rs.seen_count() <= 128
+
+    assert rs.seen_count() == 128
+    assert rs._seen_product_ids[-1] == session
