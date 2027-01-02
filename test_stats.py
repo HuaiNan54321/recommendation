@@ -27,6 +27,7 @@ def test_record_hit_is_thread_safe():
         for round_no in range(3):
             category = f"round-{round_no}"
             expected_total = threads_n * increments_per_thread
+            total_before = stats.total_hits()
 
             def worker():
                 for _ in range(increments_per_thread):
@@ -43,5 +44,6 @@ def test_record_hit_is_thread_safe():
                 f"lost increments under concurrent load in round {round_no}: "
                 f"expected {expected_total}, got {got} (race on the shared counter)"
             )
+            assert stats.total_hits() - total_before == expected_total
     finally:
         sys.setswitchinterval(old_interval)
