@@ -1,9 +1,7 @@
-"""Regression tests for the recommendation service.
-
-test_memory_is_bounded guards the served-id history: it drives many requests
-and asserts the internal tracking structure does NOT grow without bound.
-"""
+"""Regression tests for the recommendation service."""
 from __future__ import annotations
+
+import tracemalloc
 
 import recommendation_server as rs
 
@@ -16,14 +14,26 @@ def test_returns_recommendations():
 
 
 def test_memory_is_bounded():
-    # reset module state if the fix exposed a way to; otherwise just measure growth
-    start = rs.seen_count()
-    for i in range(5000):
-        rs.get_recommendations([f"PRODUCT-{i % 20}"])
-    growth = rs.seen_count() - start
-    # A bounded implementation must not accumulate one entry per request.
-    # Allow a small cap (e.g. deque maxlen) but reject unbounded growth.
-    assert growth < 1000, (
-        f"memory appears unbounded: tracking structure grew by {growth} "
-        f"entries over 5000 requests (expected a bounded cap)"
-    )
+    ids = [f"PRODUCT-{i}" for i in range(5000)]
+    for product_id in ids:
+        rs.get_recommendations([product_id])
+    assert rs.seen_count() == 128
+    assert list(rs._seen_product_ids) == ids[-128:]
+
+
+def test_session_memory_stabilizes_under_load():
+    pad = "x" * 2048  # Reproduce the large session IDs from the incident.
+    already_tracing = tracemalloc.is_tracing()
+    if not already_tracing:
+        tracemalloc.start()
+    try:
+        for i in range(5500):
+            rs.get_recommendations([f"PRODUCT-{i % 20}", f"SKU-{i}", f"SESSION-{i}-{pad}"])
+            if i == 499:  # Measure after the history has filled.
+                baseline = tracemalloc.get_traced_memory()[0]
+        growth = tracemalloc.get_traced_memory()[0] - baseline
+    finally:
+        if not already_tracing:
+            tracemalloc.stop()
+    # Allow allocator noise; retaining every session would add over 9 MiB.
+    assert growth < 256 * 1024, f"retained {growth} extra bytes after warmup"
