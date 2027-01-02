@@ -10,6 +10,7 @@ tested with just the stdlib + pytest, and the container image stays tiny.
 """
 from __future__ import annotations
 
+import collections
 import json
 import os
 import threading
@@ -24,7 +25,9 @@ import cache
 import pricing
 
 # analytics: full history of every product id this instance has ever served
-_seen_product_ids: list[str] = []
+# Bounded to prevent memory growth; max cap prevents unbounded expansion
+_MAX_SEEN_IDS = 100
+_seen_product_ids: collections.deque = collections.deque(maxlen=_MAX_SEEN_IDS)
 
 # demo catalog: a handful of SKUs is enough for the endpoints below
 CATALOG = [f"PRODUCT-{i}" for i in range(4)]
