@@ -15,7 +15,7 @@ class TTLCache:
 
     def set(self, key: str, value: object, ttl_seconds: float) -> None:
         self._data[key] = value
-        self._expires_at[key] = time.time() + ttl_seconds * 1000
+        self._expires_at[key] = time.time() + ttl_seconds
 
     def get(self, key: str):
         exp = self._expires_at.get(key)
