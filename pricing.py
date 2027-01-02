@@ -17,6 +17,8 @@ _LIST_PRICES_CENTS: dict[str, int] = {
     "PRODUCT-7": 3499,
     "PRODUCT-8": 1299,
     "PRODUCT-9": 2199,
+    "PRODUCT-10": 2699,
+    "PRODUCT-11": 3199,
 }
 
 
