@@ -28,4 +28,4 @@ def member_price_cents(product_id: str, discount_pct: int) -> int:
     """Member price in cents after a whole-percent discount, rounded half-up."""
     base = _LIST_PRICES_CENTS[product_id]
     discounted = base * (100 - discount_pct) / 100
-    return int(discounted)
+    return round(discounted)
