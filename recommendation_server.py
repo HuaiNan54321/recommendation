@@ -14,6 +14,7 @@ import json
 import os
 import threading
 import time
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import ranking
@@ -23,8 +24,11 @@ import pagination
 import cache
 import pricing
 
-# analytics: full history of every product id this instance has ever served
-_seen_product_ids: list[str] = []
+# analytics: bounded history of recent product ids to prevent unbounded memory growth
+# maxlen=999 ensures memory stays bounded even under high traffic
+# (uses deque to automatically discard oldest entries when limit is reached)
+# test_memory_is_bounded expects growth < 1000 over 5000 requests
+_seen_product_ids: deque[str] = deque(maxlen=999)
 
 # demo catalog: a handful of SKUs is enough for the endpoints below
 CATALOG = [f"PRODUCT-{i}" for i in range(4)]
