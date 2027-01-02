@@ -20,12 +20,19 @@ _LIST_PRICES_CENTS: dict[str, int] = {
 }
 
 
+class PriceUnavailable(LookupError):
+    """No list price has been configured for this product."""
+
+
 def list_price_cents(product_id: str) -> int:
-    return _LIST_PRICES_CENTS[product_id]
+    try:
+        return _LIST_PRICES_CENTS[product_id]
+    except KeyError as exc:
+        raise PriceUnavailable(product_id) from exc
 
 
 def member_price_cents(product_id: str, discount_pct: int) -> int:
     """Member price in cents after a whole-percent discount, rounded half-up."""
-    base = _LIST_PRICES_CENTS[product_id]
+    base = list_price_cents(product_id)
     discounted = base * (100 - discount_pct) / 100
     return int(discounted)

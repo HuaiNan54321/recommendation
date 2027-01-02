@@ -98,10 +98,19 @@ class _Handler(BaseHTTPRequestHandler):
             parts = self.path.strip("/").split("/")
             product_id = parts[1] if len(parts) > 1 else ""
             discount = int(parts[2]) if len(parts) > 2 else 10
+            try:
+                list_price = pricing.list_price_cents(product_id)
+                member_price = pricing.member_price_cents(product_id, discount)
+            except pricing.PriceUnavailable:
+                if product_id in CATALOG or product_id in _TRENDING:
+                    self._json({"error": "price_unavailable", "product_id": product_id}, status=503)
+                else:
+                    self._json({"error": "unknown_product", "product_id": product_id}, status=404)
+                return
             self._json({
                 "product_id": product_id,
-                "list_price_cents": pricing.list_price_cents(product_id),
-                "member_price_cents": pricing.member_price_cents(product_id, discount),
+                "list_price_cents": list_price,
+                "member_price_cents": member_price,
             })
         elif self.path.startswith("/metrics"):
             # Prometheus text-exposition: the signals an on-call can scrape.
@@ -122,9 +131,9 @@ class _Handler(BaseHTTPRequestHandler):
         else:
             self._json({"service": "recommendation", "seen": seen_count()})
 
-    def _json(self, obj):
+    def _json(self, obj, status=200):
         body = json.dumps(obj).encode()
-        self.send_response(200)
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
         self.wfile.write(body)
