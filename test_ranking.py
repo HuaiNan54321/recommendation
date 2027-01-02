@@ -11,3 +11,12 @@ def test_rank_by_score_orders_most_popular_first():
     assert ordered == ["PRODUCT-1", "PRODUCT-2", "PRODUCT-0"], (
         f"expected most-popular-first order, got {ordered}"
     )
+
+
+def test_rank_by_score_preserves_input_order_for_ties():
+    scored = [("PRODUCT-2", 5.0), ("PRODUCT-1", 9.0), ("PRODUCT-0", 5.0)]
+    assert ranking.rank_by_score(scored) == ["PRODUCT-1", "PRODUCT-2", "PRODUCT-0"]
+
+
+def test_rank_by_score_handles_empty_input():
+    assert ranking.rank_by_score([]) == []
